@@ -91,7 +91,7 @@ footer{padding-block:20px;color:var(--mut);font-size:14px}
 <section class="car w"><h2>Cardio, 1–2 volte a settimana</h2><p>Fai sempre il primo. Il secondo solo se hai tempo ed energie. Non correre forte il giorno prima delle gambe. Se il peso medio scende, mangia un po' di più nei giorni di cardio.</p><div id="car"></div></section>
 <section class="car w"><h2>I tuoi dati</h2><p>Pesi e ripetizioni restano solo su questo dispositivo. Ogni tanto salva una copia, così non li perdi se cambi telefono o cancelli i dati del browser.</p><div class="bt"><button class="pri" id="esp">Esporta dati</button><button id="imp">Importa dati</button><input type="file" id="imf" accept=".json,application/json" aria-label="File di backup da importare" hidden></div><p class="st" id="bk" role="status"></p><p class="st" id="os"></p></section>
 <section class="info"><div class="w">
-<div><h2>Come scegli i giorni</h2><ul><li>Fai gli allenamenti in ordine, nei giorni che vuoi. Se ne salti uno, riparti da quello.</li><li>Due o tre giorni di fila vanno bene, perché parte alta e gambe si alternano.</li><li>Il giorno 5 è facoltativo. Fallo solo dopo i primi quattro.</li><li>Dopo il giorno 5 riposa un giorno prima di ripartire dal giorno 1.</li></ul></div>
+<div><h2>Come scegli i giorni</h2><ul><li>Fai gli allenamenti in ordine, nei giorni che vuoi. Se ne salti uno, riparti da quello.</li><li>I giorni da 1 a 4 possono essere anche di fila. Se riesci, riposa tra il giorno 4 e il giorno 1.</li><li>Il giorno 5 è facoltativo. Fallo solo dopo i primi quattro.</li><li>Dopo il giorno 5 riposa un giorno prima di ripartire dal giorno 1.</li></ul></div>
 <div><h2>Quanto spingere</h2><p style="margin-bottom:10px">“2 di riserva” vuol dire fermarti quando potresti farne ancora 2 pulite. Un giro sono i giorni da 1 a 4.</p><div class="gi" id="gi"></div></div>
 <div><h2>Quando aumentare il peso</h2><p>Resta sullo stesso peso finché tutte le serie arrivano al massimo delle ripetizioni. Poi aumenta del minimo possibile e risali da lì. Esempio: con 28 kg fai 10, 10, 10, 10, quindi passi a 30 kg.</p></div>
 <div><h2>Riposo e riscaldamento</h2><ul><li>5 minuti di cardio leggero, poi 2–3 serie leggere del primo esercizio.</li><li>2–3 minuti di riposo nei primi due esercizi, 60–90 secondi negli altri.</li><li>Coppie A e B, C e D: una serie dell'uno, una dell'altro, poi riposi.</li></ul></div>
@@ -108,8 +108,8 @@ footer{padding-block:20px;color:var(--mut);font-size:14px}
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const oggi=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const LS={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const SF={reggio:[['1','3 di riserva. Trova i pesi giusti e segnali'],['2','2 di riserva'],['3','1–2 di riserva'],['4','1 di riserva alle macchine e ai cavi, 2 su squat e stacco rumeno']],
-bologna:[['1','3 di riserva e una serie in meno per esercizio'],['2–3','2 di riserva'],['4–7','1–2 di riserva. Sempre 2 su squat e stacco rumeno'],['8','Giro leggero: metà delle serie, stesso peso']]};
+const SF={reggio:[['1','3 di riserva. Trova i pesi giusti e segnali'],['2','2 di riserva'],['3','1–2 di riserva'],['4','1 di riserva alle macchine e ai cavi, 2 sullo stacco rumeno']],
+bologna:[['1','3 di riserva e una serie in meno per esercizio'],['2–3','2 di riserva'],['4–7','1–2 di riserva. Sempre 2 sullo stacco rumeno'],['8','Giro leggero: metà delle serie, stesso peso']]};
 let S=Object.assign({p:'reggio',g:0,e:0},LS.g('scheda-vista')||{});if(!PIANI[S.p]?.giorni[S.g]?.e[S.e])S={p:'reggio',g:0,e:0};
 let log=LS.g('scheda-diario')||{},col=null,sample=null,maxImg=0,lento=false,ctl=null;
 const key=(e=S.e)=>`${S.p}-${S.g+1}-${PIANI[S.p].giorni[S.g].e[e][0]}`,G=()=>PIANI[S.p].giorni[S.g];
@@ -138,13 +138,17 @@ async function importa(f){if(!f)return;let j;try{j=JSON.parse(await f.text())}ca
  try{localStorage.setItem('scheda-diario',JSON.stringify(log))}catch{log=vecchio;return bk('Non riesco a salvare su questo dispositivo. Non ho cambiato niente.')}
  let c=0;for(const k in nuovo){const m=Object.fromEntries((vecchio[k]?.h||[]).map(x=>[x.d,JSON.stringify(x)])),q=log[k].h.filter(x=>m[x.d]!==JSON.stringify(x)).length;if(q){c+=q;manda(k)}}
  tutto();bk(c?`Backup caricato: ${voci(c)} in più o più recenti.`:'Backup letto: avevi già tutto.')}
+// ---- storia di un esercizio in tutti i giorni e in tutti e due i piani, dalla più vecchia alla più recente
+const storia=id=>Object.entries(log).flatMap(([k,o])=>{const [p,g,x]=k.split('-');return x===id&&+g?(o?.h||[]).filter(q=>q?.d&&Array.isArray(q.s)).map(q=>({...q,k,p,g})):[]}).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.t||0)-(b.t||0));
+const ultima=(id,k)=>storia(id).filter(x=>(x.d<oggi()||x.d===oggi()&&x.k!==k)&&x.s.some(y=>y&&y[1])).pop();
 // ---- progressi: la serie migliore di ogni allenamento (più peso, a parità di peso più ripetizioni)
 const LIBERI=['trazioni','legraise'],V=n=>String(n).replace('.',','),gm=d=>{const [,m,g]=d.split('-');return +g+'/'+ +m},serie=x=>(x.kg?V(x.kg)+' kg × ':'')+x.r+(x.kg?'':' rip.');
-function migliori(k,id){const r=(log[k]?.h||[]).map(x=>{const s=x.s.filter(y=>y&&+y[1]>0).map(y=>[+y[0]||0,+y[1]]).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];return s&&{d:x.d,kg:s[0],r:s[1]}}).filter(Boolean).sort((a,b)=>a.d<b.d?-1:1);
+function migliori(id){const m={};storia(id).map(x=>{const s=x.s.filter(y=>y&&+y[1]>0).map(y=>[+y[0]||0,+y[1]]).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];return s&&{d:x.d,kg:s[0],r:s[1]}}).filter(Boolean).forEach(x=>{const y=m[x.d];if(!y||x.kg>y.kg||x.kg===y.kg&&x.r>y.r)m[x.d]=x});
+ const r=Object.values(m).sort((a,b)=>a.d<b.d?-1:1);
  // senza peso segnato: a corpo libero vale 0 kg, negli altri esercizi è una dimenticanza e si salta
  return r.some(x=>x.kg)&&!LIBERI.includes(id)?r.filter(x=>x.kg):r}
 let largo=0;const RO=new ResizeObserver(()=>{if($('gr')&&$('gr').clientWidth!==largo)grafico()});
-function grafico(){const box=$('gr');if(!box)return;const P=migliori(key(),G().e[S.e][0]),n=P.length,W=largo=box.clientWidth;
+function grafico(){const box=$('gr');if(!box)return;const P=migliori(G().e[S.e][0]),n=P.length,W=largo=box.clientWidth;
  if(n<2){box.innerHTML=`<p class="mu">${n?`Primo allenamento (${gm(P[0].d)}): ${serie(P[0])}. Il grafico parte dal secondo.`:'Registra una serie: dal secondo allenamento qui vedrai il grafico.'}</p>`;return}
  if(!W)return;
  const kg=P.some(x=>x.kg),y=P.map(x=>kg?x.kg:x.r),a=Math.min(...y),b=Math.max(...y),q=(kg?[.5,1,2,5,10,20,50,100]:[1,2,5,10,20,50]).find(s=>(b-a)/s<=3)||200;
@@ -174,11 +178,11 @@ const lun=()=>{const d=new Date;d.setDate(d.getDate()-(d.getDay()+6)%7);return d
 function cardio(){$('car').innerHTML=CARDIO[S.p].map((c,i)=>{const h=log[`${S.p}-cardio-${i+1}`]?.h||[],n=h.filter(x=>x.d>=lun()).length,og=h.some(x=>x.d===oggi());return `<div><div class="gt"><h3>${c.t}</h3><span class="big">${c.m}</span></div><p class="mu">${c.q}</p><div class="fas" aria-hidden="true">${c.fasi.map(f=>`<i class="${f[1]==='Forte'?'f':/facile/i.test(f[1])?'r':''}" style="flex:${f[0]}"></i>`).join('')}</div><ol class="co">${c.come.map(x=>`<li>${x}</li>`).join('')}</ol><div class="bt"><button class="pri" data-ct="${i}">Avvia timer guidato</button><button data-cf="${i}" aria-pressed="${og}">${og?'Fatto oggi, annulla':'Segna come fatto'}</button></div><p class="st">${n?`Questa settimana: ${n} ${n===1?'volta':'volte'}.`:'Questa settimana non ancora fatto.'}</p></div>`}).join('')}
 function lista(){const g=G();$('gn').textContent=`Giorno ${S.g+1}: ${g.t}`;$('gf').textContent=g.f;
  $('el').innerHTML=g.e.map((e,i)=>`<li><button data-e="${i}" aria-current="${i===S.e}"><img src="video/${e[0]}.jpg" alt="" loading="lazy"><span><b>${EX[e[0]].n}</b><small>${reps(e)}${e[5]?', coppia '+e[5]:''}</small></span><i class="tk ${fatto(i)?'si':''}" title="${fatto(i)?'Completato oggi':''}"></i></button></li>`).join('');
- $('fine').textContent=(g.x?'Facoltativo, circa 45 minuti. Tieni 2 ripetizioni di riserva in ogni serie. ':'')+(g.fine||'Gli addominali sono già inclusi. Niente cardio oggi.')}
-function consiglio(e,k){const p=(log[k]?.h||[]).filter(x=>x.d<oggi()).pop();if(!p)return 'Prima volta: scegli un peso che ti lasci 3 ripetizioni di riserva.';
+ $('fine').textContent=(g.x?'Facoltativo, circa 35 minuti. Tieni 2 ripetizioni di riserva in ogni serie. ':'')+(g.fine||'Gli addominali sono già inclusi. Niente cardio oggi.')}
+function consiglio(e,k){const p=ultima(e[0],k);if(!p)return 'Prima volta: scegli un peso che ti lasci 3 ripetizioni di riserva.';
  const s=p.s.filter(x=>x&&x[1]),t=s.map(x=>(x[0]?x[0]+' kg × ':'')+x[1]).join(', '),[a,m,d]=p.d.split('-');
- return `Ultima volta (${+d}/${+m}): ${t}. `+(s.length>=e[1]&&s.every(x=>+x[1]>=e[3])?'Hai chiuso tutte le serie: oggi aumenta il peso del minimo possibile.':'Oggi tieni lo stesso peso e prova una ripetizione in più.')}
-function scheda(){ctl?.abort();const g=G(),e=g.e[S.e],x=EX[e[0]],k=key(),P=PIANI[S.p],s=oggiS(k),pr=(log[k]?.h||[]).filter(q=>q.d<oggi()).pop()?.s||[];
+ return `Ultima volta (${+d}/${+m}, ${p.p[0].toUpperCase()+p.p.slice(1)}, giorno ${p.g}): ${t}. `+(p.k!==k?'Era un altro giorno o un\'altra palestra: usalo solo come riferimento.':s.length>=e[1]&&s.every(x=>+x[1]>=e[3])?'Hai chiuso tutte le serie: oggi aumenta il peso del minimo possibile.':'Oggi tieni lo stesso peso e prova una ripetizione in più.')}
+function scheda(){ctl?.abort();const g=G(),e=g.e[S.e],x=EX[e[0]],k=key(),P=PIANI[S.p],s=oggiS(k),pr=ultima(e[0],k)?.s||[];
  $('sch').innerHTML=`<button id="ind">Torna all'elenco</button>
  ${x.foto?`<ol class="seq">${x.foto.map((f,i)=>`<li><img src="video/${e[0]}${i+1}.jpg" alt=""><span><b>${i+1}.</b> ${f}</span></li>`).join('')}</ol>`:`<div class="vid"><video id="v" src="video/${e[0]}.mp4" poster="video/${e[0]}.jpg" muted loop playsinline autoplay preload="auto" aria-label="${E(x.n)}"></video></div>`}
  <div class="vc">${x.foto?'':`<button id="pl">Pausa</button><button id="le" aria-pressed="${lento}">${lento?'Normale':'Rallenta'}</button>`}<span class="r"><button data-m="-1" ${S.e?'':'disabled'}>Indietro</button><button data-m="1" ${S.e<g.e.length-1?'':'disabled'}>Avanti</button></span></div>
@@ -265,7 +269,7 @@ async function offline(){if(!('serviceWorker' in navigator)||!window.caches||!/^
  // iPhone in Safari: prima si installa, poi si scarica dentro l'app
  if(navigator.standalone===false&&navigator.maxTouchPoints>1)return avviso('Installa l\'app','Apri il menu Condividi di Safari e scegli “Aggiungi alla schermata Home”. Poi apri Scheda da lì e scarica i video. Segna i pesi solo nell\'app: quelli scritti qui in Safari non passano da soli.');
  const m=await mancano();if(!m.length)return pagina().then(segna).catch(()=>{});
- const g=FILE.length-m.length;avviso(g?'Download da finire':'Usala senza internet',g?`Mancano ${m.length} file su ${FILE.length}.`:'Scarica i video una volta sola: circa 40 MB, meglio con il Wi-Fi.',`<button class="pri" id="osc">${g?'Riprendi':'Scarica ora'}</button>`)}
+ const g=FILE.length-m.length;avviso(g?'Download da finire':'Usala senza internet',g?`Mancano ${m.length} file su ${FILE.length}.`:'Scarica i video una volta sola: circa 45 MB, meglio con il Wi-Fi.',`<button class="pri" id="osc">${g?'Riprendi':'Scarica ora'}</button>`)}
 offline().catch(()=>{});
 // ---- schermo acceso finché la scheda è aperta, dove il telefono lo permette
 let luce=null,chiedo=false;
