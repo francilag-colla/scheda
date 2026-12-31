@@ -255,7 +255,7 @@ async function scarica(){let m=await mancano(),mb=0,pieno=false,ko=0;const tot=F
  const passo=()=>{const f=tot-m.length;$('op').value=f;$('ot').textContent=`${f} file su ${tot}${mb?', '+V((mb/1e6).toFixed(1))+' MB scaricati ora':''}.`};passo();
  navigator.storage?.persist?.().catch(()=>{});
  const c=await caches.open(MEDIA),coda=[...m],uno=async()=>{while(coda.length&&!pieno&&ko<6){const u=coda.shift();
-  try{const r=await fetch(u,{cache:'no-cache'}),t=r.headers.get('Content-Type')||'';if(r.status!==200||!/^(video|image)\//.test(t))throw 0;const b=await r.blob();
+  try{const r=await fetch(u,{cache:'no-store'}),t=r.headers.get('Content-Type')||'';if(r.status!==200||!/^(video|image)\//.test(t))throw 0;const b=await r.blob();
    await c.put(u,new Response(b,{headers:{'Content-Type':t,'Content-Length':b.size,'Accept-Ranges':'bytes'}}));mb+=b.size;m=m.filter(x=>x!==u);passo()}
   catch(e){if(e?.name==='QuotaExceededError')pieno=true;else ko++}}};
  await Promise.all([uno(),uno(),uno(),uno()]);m=await mancano();

@@ -1,7 +1,7 @@
 // Fa funzionare la scheda senza internet.
 // Ogni volta che cambia un file della pagina (index.html, dati.js, font, icone) aumenta VERSIONE.
 // MEDIA va cambiato solo se cambia un video o un'immagine, qui e in index.html: fa riscaricare tutto.
-const VERSIONE = 2;
+const VERSIONE = 3;
 const APP = 'scheda-app-' + VERSIONE, MEDIA = 'scheda-media-1';
 const PAGINA = ['./', 'dati.js', 'manifest.webmanifest',
   'font/barlow-condensed-latin-700-normal.woff2', 'font/barlow-condensed-latin-600-normal.woff2',
